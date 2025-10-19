@@ -1,0 +1,332 @@
+Câu 16:
+
+int main(void) {
+    register int x = 5;
+    printf("%d\n", x);
+    printf("%p\n", &x);
+    return 0;
+}
+
+
+Đáp án:
+Không biên dịch được. Compiler báo lỗi: "cannot take address of register variable" vì biến register không thể lấy địa chỉ bằng toán tử &.
+
+Câu 17:
+
+struct { int a; char b; } ab;
+#pragma pack(push, 1)
+struct { char a; int b; } ba;
+#pragma pack(pop)
+
+
+Đáp án:
+sizeof(ab) = 8 (padding: 4 byte int + 1 byte char + 3 byte đệm).
+sizeof(ba) = 5 (do bỏ căn chỉnh bởi #pragma pack(1)).
+
+Câu 18:
+
+typedef struct { char x; int y; } mystruct;
+
+
+Đáp án:
+sizeof(mystruct) = 8 byte (1 + 3 pad + 4).
+
+Câu 19:
+
+struct A { char a; int b; short c; };
+
+
+Đáp án:
+sizeof(struct A) = 12 byte (1 + 3 pad + 4 + 2 + 2 pad).
+
+Câu 20:
+
+#pragma pack(push, 1)
+struct B { char a; int b; short c; };
+#pragma pack(pop)
+
+
+Đáp án:
+Bỏ padding, nên sizeof(struct B) = 7 byte.
+
+Câu 21:
+
+struct Inner { char c; int d; };
+struct Outer { int a; struct Inner in; char e[3]; };
+
+
+Đáp án:
+sizeof(Inner) = 8 byte (1 + 3 pad + 4).
+sizeof(Outer) = 16 byte (4 + 8 + 3 + 1 pad).
+
+Câu 22:
+
+union data { int a; char b; } ab;
+ab.a = 2500; // 0x09C4
+
+
+Đáp án:
+Trên hệ thống little-endian, ab.b là byte thấp nhất của a.
+Giá trị ab.b = 0xC4 = 196.
+
+Câu 23:
+
+union Data { int i; char c[4]; };
+struct Test { char flag; union Data data; };
+
+
+Đáp án:
+sizeof(struct Test) = 8 byte (1 + 3 pad + 4).
+
+Câu 24:
+
+union U { int val; char byte[4]; };
+int main(void) {
+    union U u;
+    u.val = 0x12345678;
+    printf("%x %x %x %x\n", u.byte[0], u.byte[1], u.byte[2], u.byte[3]);
+}
+
+
+Đáp án:
+Little-endian: in ra 78 56 34 12.
+Big-endian: in ra 12 34 56 78.
+
+Câu 25:
+
+struct Flags {
+    unsigned int a : 1;
+    unsigned int b : 3;
+    unsigned int c : 4;
+};
+
+
+Đáp án:
+sizeof(struct Flags) = 4 byte (bitfield vẫn căn theo unsigned int).
+
+Câu 26:
+
+union Data {
+    struct {
+        unsigned int flag  : 3;
+        unsigned int mode  : 5;
+        unsigned int value : 8;
+    } info;
+    unsigned short raw;
+};
+int main(void) {
+    union Data d;
+    d.raw = 0xABCD;
+}
+
+
+Đáp án:
+Trên little-endian (0xCDAB): flag = 3, mode = 11, value = 173.
+Khác trên big-endian do thứ tự bit đảo.
+
+Câu 27:
+
+struct Packet {
+    unsigned char header;
+    union {
+        struct {
+            unsigned int id   : 4;
+            unsigned int type : 3;
+            unsigned int err  : 1;
+        } bits;
+        unsigned char raw;
+    } data;
+};
+
+
+Đáp án:
+sizeof(struct Packet) = 2 byte (1 byte header + 1 byte union).
+Nhưng một số compiler có thể căn 4 byte → sizeof = 4.
+Nếu gán data.raw = 0xAB (10101011b): id=11, type=5, err=1.
+
+Câu 28:
+
+union Config {
+    struct {
+        unsigned int enable : 1;
+        unsigned int speed  : 2;
+        unsigned int mode   : 3;
+    } normal;
+
+    struct {
+        unsigned int secure : 1;
+        unsigned int key    : 7;
+    } security;
+};
+
+
+Đáp án:
+sizeof(union Config) = 4 byte (căn theo unsigned int).
+Hai struct chia cùng một vùng nhớ vì chúng nằm trong union.
+Nếu security.key = 0x7F, normal.mode thay đổi vì dữ liệu chung vùng nhớ.
+
+Câu 29:
+
+typedef union {
+    struct {
+        unsigned int EN   : 1;
+        unsigned int MODE : 2;
+        unsigned int RSV  : 1;
+        unsigned int CLK  : 4;
+    } bits;
+    unsigned char reg;
+} CTRL_REG;
+
+int main(void) {
+    CTRL_REG ctrl = { .reg = 0xB2 };
+    printf("EN=%u, MODE=%u, CLK=%u\n", ctrl.bits.EN, ctrl.bits.MODE, ctrl.bits.CLK);
+}
+
+
+Đáp án:
+0xB2 = 1011 0010b.
+EN=0, MODE=2, CLK=11.
+ctrl.bits và ctrl.reg ảnh hưởng nhau vì cùng nằm trong union.
+Nếu muốn MODE chiếm bit 4–5, sửa thứ tự khai báo bit-field.
+
+Câu 30:
+
+union Frame {
+    struct {
+        unsigned short len  : 10;
+        unsigned short type : 3;
+        unsigned short crc  : 3;
+    } info;
+
+    struct {
+        unsigned char low;
+        unsigned char high;
+    } bytes;
+};
+
+
+Đáp án:
+sizeof(union Frame) = 2 byte.
+Nếu bytes.low=0xAA, bytes.high=0xBB → raw=0xBBAA (1011101110101010b):
+len=682, type=5, crc=5.
+Kết quả có thể khác giữa GCC và ARMCC do cách sắp bit khác nhau.
+
+Câu 31:
+
+struct Test1 {
+    char a;
+    short b;
+    int c;
+};
+
+
+Đáp án:
+sizeof(struct Test1) = 8 byte (1 + 1 pad + 2 + 4).
+
+Câu 32:
+
+#pragma pack(push,1)
+struct Test2 {
+    char a;
+    short b;
+    int c;
+};
+#pragma pack(pop)
+
+
+Đáp án:
+sizeof(struct Test2) = 7 byte (bỏ padding).
+
+Câu 33:
+
+struct Mix {
+    int x;
+    char y;
+    double z;
+};
+
+
+Đáp án:
+sizeof(struct Mix) = 16 byte trên 32-bit system (4 + 1 + 3 pad + 8).
+
+Câu 34:
+
+struct Example {
+    char a;
+    char b;
+    int c;
+};
+
+
+Đáp án:
+sizeof(struct Example) = 8 byte (1 + 1 + 2 pad + 4).
+
+Câu 35:
+
+struct Nested {
+    short s;
+    struct { int x; char y; } inner;
+};
+
+
+Đáp án:
+sizeof(struct Nested) = 8 byte (2 + 2 pad + (4+1+3 pad)).
+
+Câu 36:
+
+union UTest {
+    int i;
+    float f;
+    char c[4];
+};
+
+
+Đáp án:
+sizeof(union UTest) = 4 byte (các thành viên chia cùng vùng nhớ 4 byte).
+
+Câu 37:
+
+union MixType {
+    int i;
+    double d;
+    char str[8];
+};
+
+
+Đáp án:
+sizeof(union MixType) = 8 byte (thành viên lớn nhất là double 8 byte).
+
+Câu 38:
+
+struct BitTest {
+    unsigned int a:3;
+    unsigned int b:5;
+    unsigned int c:8;
+};
+
+
+Đáp án:
+sizeof(struct BitTest) = 4 byte (compiler căn theo unsigned int).
+
+Câu 39:
+
+struct Flags {
+    unsigned short x:1;
+    unsigned short y:7;
+};
+
+
+Đáp án:
+sizeof(struct Flags) = 2 byte (vừa đủ 8 bit, compiler vẫn căn 2 byte).
+
+Câu 40:
+
+union All {
+    struct { unsigned char id; unsigned char val; } s;
+    unsigned short raw;
+};
+
+
+Đáp án:
+sizeof(union All) = 2 byte.
+raw và s cùng vùng nhớ, thay đổi một cái ảnh hưởng cái kia.
