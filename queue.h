@@ -10,6 +10,8 @@ typedef struct TaskNode{
     struct TaskNode *next;
 } TaskNode_t;
 
+extern TaskNode_t* g_queue_task;
+
 void queue_add_task(const char *description);
 
 TaskNode_t* queue_get_next_task(void);
