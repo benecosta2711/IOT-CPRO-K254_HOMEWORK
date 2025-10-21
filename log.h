@@ -11,10 +11,10 @@ typedef struct HistoryNode{
     struct HistoryNode* prev;
 } HistoryNode_t;
 
+extern HistoryNode_t* g_queue_log;
+
 void history_log_activity(const char* entry);
 
 void history_negative(void);
-
-
 
 #endif  //LOG_H 
