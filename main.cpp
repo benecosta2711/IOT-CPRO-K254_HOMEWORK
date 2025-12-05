@@ -27,33 +27,73 @@ public:
     virtual ~Publisher() {}
 };
 
-class MobileAppNotifier : public Publisher
+class MobileAppNotifier : public Subscriber
 {
-private:
-    std::vector<Subscriber*> subcribers;
+    void update(const SensorData &data) override
+    {
+        if(data.sensorDoor == true)
+        {
+            std::cout << "Door is opening, now\n";
+        }
+    }
+};
+
+class AlarmSystemController : public Subscriber
+{
+    void update(const SensorData &data) override
+    {
+        // if(data.sensorDoor == true)
+        // {
+        //     std::cout << "Door is opening, now\n";
+        // }
+    }
+};
+
+class LightingManager : public Subscriber
+{
+    void update(const SensorData &data) override
+    {
+        // if(data.sensorDoor == true)
+        // {
+        //     std::cout << "Door is opening, now\n";
+        // }
+    }
+};
+
+class HVACController : public Subscriber
+{
+    void update(const SensorData &data) override
+    {
+        //Todo;
+    }
+};
+
+class EventLoggingService : public Subscriber 
+{
+    void update(const SensorData &data) override
+    {
+        //Todo;
+    }
+};
+
+class SystemData : public Publisher
+{
+private: 
+    std::vector<Subscriber*> subscribers;
     SensorData currentData;
-public:
-    void subcribe(Subscriber *sub) override
+public: 
+    void subcribe(Subscriber* sub)
     {
-        subcribers.push_back(sub);
-        std::cout << "New subcriber added." << std::endl;
+        //Todo;
     }
-    void unsubcribe(Subscriber *sub) override 
+
+    void unsubcribe(Subscriber* sub)
     {
-        auto i  = std::find(subcribers.begin(), subcribers.end(), sub);
-        for(i != subcribers.end(); ++i)
-        {
-            subcribers.erase(i){
-                std::cout << "Subcriber removed." << std::endl;
-                return;
-            }
-        }
+        //Todo;
     }
-    void notifySubcribers() override
+
+    void notifySubcribers(Subscriber*sub)
     {
-        for(Subscriber* sub : subcribers)
-        {
-            sub->update(currentData);
-        }
-    } 
-}
+        //Todo;
+    }
+};
